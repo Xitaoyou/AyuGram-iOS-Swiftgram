@@ -90,6 +90,10 @@ public func peerInfoNavigationButtonSets(_ flags: PeerInfoNavigationFlags) -> (n
         normal.right.append(.done)
         return (normal, expanded)
     }
+    if flags.isSelectingOrReordering {
+        let selection = PeerInfoNavigationButtonSet(left: [], right: [.selectionDone])
+        return (selection, selection)
+    }
     if flags.isSettings {
         normal.left.append(.qrCode)
         if flags.sgShowsBackInSettings {
@@ -103,9 +107,7 @@ public func peerInfoNavigationButtonSets(_ flags: PeerInfoNavigationFlags) -> (n
     if flags.channelCanPostStories || flags.isMyProfile {
         normal.right.insert(.postStory, at: 0)
     }
-    if flags.isSelectingOrReordering {
-        expanded.right.append(.selectionDone)
-    } else if let paneKey = flags.paneKey {
+    if let paneKey = flags.paneKey {
         switch paneKey {
         case .files, .music, .links, .members:
             expanded.right.append(.search)

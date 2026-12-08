@@ -43,7 +43,7 @@ public final class ChatPanelInterfaceInteractionStatuses {
 public enum ChatPanelSearchNavigationAction {
     case earlier
     case later
-    case index(Int)
+    case messageId(EngineMessage.Id)
 }
 
 public enum ChatPanelRestrictionInfoSubject {

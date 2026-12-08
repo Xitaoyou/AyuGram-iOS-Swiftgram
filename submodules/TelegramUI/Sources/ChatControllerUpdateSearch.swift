@@ -16,7 +16,7 @@ extension ChatControllerImpl {
         var derivedSearchState: ChatSearchState?
         if let search = interfaceState.search {
             func loadMoreStateFromResultsState(_ resultsState: ChatSearchResultsState?) -> SearchMessagesState? {
-                guard let resultsState = resultsState, let currentId = resultsState.currentId else {
+                guard let resultsState = resultsState, !resultsState.completed, let currentId = resultsState.currentId else {
                     return nil
                 }
                 if let index = resultsState.messageIndices.firstIndex(where: { $0.id == currentId }) {
@@ -110,13 +110,9 @@ extension ChatControllerImpl {
                                 if let data = current.search {
                                     let messageIndices = results.messages.map({ $0.index }).sorted()
                                     var currentIndex = messageIndices.last
-                                    if let previousResultId = data.resultsState?.currentId {
-                                        for index in messageIndices {
-                                            if index.id >= previousResultId {
-                                                currentIndex = index
-                                                break
-                                            }
-                                        }
+                                    if let previousResultId = data.resultsState?.currentId,
+                                       let previousIndex = messageIndices.first(where: { $0.id == previousResultId }) {
+                                        currentIndex = previousIndex
                                     }
                                     navigateIndex = currentIndex
                                     return current.updatedSearch(data.withUpdatedResultsState(ChatSearchResultsState(messageIndices: messageIndices, currentId: currentIndex?.id, state: updatedState, totalCount: results.totalCount, completed: results.completed)))
@@ -127,7 +123,7 @@ extension ChatControllerImpl {
                             if let navigateIndex = navigateIndex {
                                 switch strongSelf.chatLocation {
                                 case .peer, .replyThread, .customChatContents:
-                                    strongSelf.navigateToMessage(from: nil, to: .index(navigateIndex), forceInCurrentChat: true)
+                                    strongSelf.navigateToMessage(from: nil, to: .id(navigateIndex.id, NavigateToMessageParams(timestamp: nil, quote: nil)), forceInCurrentChat: true)
                                 }
                             }
                             strongSelf.updateItemNodesSearchTextHighlightStates()

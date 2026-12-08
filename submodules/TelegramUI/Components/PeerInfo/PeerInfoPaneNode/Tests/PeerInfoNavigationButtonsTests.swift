@@ -51,7 +51,9 @@ final class PeerInfoNavigationButtonSetsTests: XCTestCase {
     }
 
     func test_selectingOrReordering_paneSetIsDone() {
-        XCTAssertEqual(self.sets({ $0.paneKey = .media; $0.isSelectingOrReordering = true }).expanded.right, [.selectionDone])
+        let media = self.sets { $0.paneKey = .media; $0.isSelectingOrReordering = true }
+        XCTAssertEqual(media.normal.right, [.selectionDone])
+        XCTAssertEqual(media.expanded.right, [.selectionDone])
         XCTAssertEqual(self.sets({ $0.isSelectingOrReordering = true }).expanded.right, [.selectionDone])
     }
 

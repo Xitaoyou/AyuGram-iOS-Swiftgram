@@ -19,17 +19,17 @@ final class ChatSearchResultsController: ViewController {
     private let searchResult: SearchMessagesResult
     private let searchState: SearchMessagesState
         
-    private let navigateToMessageIndex: (Int) -> Void
+    private let navigateToMessage: (EngineMessage.Id) -> Void
     private let resultsUpdated: (SearchMessagesResult, SearchMessagesState) -> Void
     
     private var presentationDataDisposable: Disposable?
     
-    init(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, location: SearchMessagesLocation, searchQuery: String, searchResult: SearchMessagesResult, searchState: SearchMessagesState, navigateToMessageIndex: @escaping (Int) -> Void, resultsUpdated: @escaping (SearchMessagesResult, SearchMessagesState) -> Void) {
+    init(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, location: SearchMessagesLocation, searchQuery: String, searchResult: SearchMessagesResult, searchState: SearchMessagesState, navigateToMessage: @escaping (EngineMessage.Id) -> Void, resultsUpdated: @escaping (SearchMessagesResult, SearchMessagesState) -> Void) {
         self.context = context
         self.presentationData = updatedPresentationData?.initial ?? context.sharedContext.currentPresentationData.with { $0 }
         self.location = location
         self.searchQuery = searchQuery
-        self.navigateToMessageIndex = navigateToMessageIndex
+        self.navigateToMessage = navigateToMessage
         self.resultsUpdated = resultsUpdated
         self.searchResult = searchResult
         self.searchState = searchState
@@ -66,8 +66,8 @@ final class ChatSearchResultsController: ViewController {
         self.displayNode = ChatSearchResultsControllerNode(context: self.context, location: self.location, searchQuery: self.searchQuery, searchResult: self.searchResult, searchState: self.searchState, presentInGlobalOverlay: { [weak self] c in
             self?.presentInGlobalOverlay(c)
         })
-        self.controllerNode.resultSelected = { [weak self] messageIndex in
-            self?.navigateToMessageIndex(messageIndex)
+        self.controllerNode.resultSelected = { [weak self] messageId in
+            self?.navigateToMessage(messageId)
             self?.dismiss()
         }
         self.controllerNode.resultsUpdated = { [weak self] result, state in

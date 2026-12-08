@@ -4044,7 +4044,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 transitionIsAnimated = true
             }
             
-            if let _ = self.chatPresentationInterfaceState.search, let interfaceInteraction = self.interfaceInteraction {
+            if self.chatPresentationInterfaceState.interfaceState.selectionState == nil,
+               self.chatPresentationInterfaceState.search != nil, let interfaceInteraction = self.interfaceInteraction {
                 var activate = false
                 if self.searchNavigationNode == nil {
                     if !self.chatPresentationInterfaceState.hasSearchTags {

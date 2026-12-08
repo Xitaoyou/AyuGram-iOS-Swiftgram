@@ -167,7 +167,7 @@ class ChatSearchResultsControllerNode: ViewControllerTracingNode, ASScrollViewDe
     private var validLayout: (ContainerViewLayout, CGFloat)?
     
     var resultsUpdated: ((SearchMessagesResult, SearchMessagesState) -> Void)?
-    var resultSelected: ((Int) -> Void)?
+    var resultSelected: ((EngineMessage.Id) -> Void)?
     
     private let presentationDataPromise: Promise<ChatListPresentationData>
     private let disposable = MetaDisposable()
@@ -234,13 +234,7 @@ class ChatSearchResultsControllerNode: ViewControllerTracingNode, ASScrollViewDe
         }, additionalCategorySelected: { _ in
         }, messageSelected: { [weak self] peer, _, message, _ in
             if let strongSelf = self {
-                if let index = strongSelf.searchResult.messages.firstIndex(where: { $0.index == message.index }) {
-                    if message.id.peerId.namespace == Namespaces.Peer.SecretChat {
-                        strongSelf.resultSelected?(index)
-                    } else {
-                        strongSelf.resultSelected?(strongSelf.searchResult.messages.count - index - 1)
-                    }
-                }
+                strongSelf.resultSelected?(message.id)
                 strongSelf.listNode.clearHighlightAnimated(true)
             }
         }, groupSelected: { _ in

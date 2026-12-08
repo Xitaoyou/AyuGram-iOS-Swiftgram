@@ -2357,11 +2357,11 @@ extension ChatControllerImpl {
                     |> take(1)
                     |> deliverOnMainQueue).startStandalone(next: { [weak self] searchResult in
                         if let strongSelf = self, let (searchResult, searchState, searchLocation) = searchResult {
-                            let controller = ChatSearchResultsController(context: strongSelf.context, updatedPresentationData: strongSelf.updatedPresentationData, location: searchLocation, searchQuery: searchData.query, searchResult: searchResult, searchState: searchState, navigateToMessageIndex: { index in
+                            let controller = ChatSearchResultsController(context: strongSelf.context, updatedPresentationData: strongSelf.updatedPresentationData, location: searchLocation, searchQuery: searchData.query, searchResult: searchResult, searchState: searchState, navigateToMessage: { messageId in
                                 guard let strongSelf = self else {
                                     return
                                 }
-                                strongSelf.interfaceInteraction?.navigateMessageSearch(.index(index))
+                                strongSelf.interfaceInteraction?.navigateMessageSearch(.messageId(messageId))
                             }, resultsUpdated: { results, state in
                                 guard let strongSelf = self else {
                                     return
@@ -2402,26 +2402,20 @@ extension ChatControllerImpl {
                 var navigateIndex: EngineMessage.Index?
                 strongSelf.updateChatPresentationInterfaceState(animated: true, interactive: true, { current in
                     if let data = current.search, let resultsState = data.resultsState {
-                        if let currentId = resultsState.currentId, let index = resultsState.messageIndices.firstIndex(where: { $0.id == currentId }) {
-                            var updatedIndex: Int?
-                            switch action {
-                                case .earlier:
-                                    if index != 0 {
-                                        updatedIndex = index - 1
-                                    }
-                                case .later:
-                                    if index != resultsState.messageIndices.count - 1 {
-                                        updatedIndex = index + 1
-                                    }
-                                case let .index(index):
-                                    if index >= 0 && index < resultsState.messageIndices.count {
-                                        updatedIndex = index
-                                    }
-                            }
-                            if let updatedIndex = updatedIndex {
-                                navigateIndex = resultsState.messageIndices[updatedIndex]
-                                return current.updatedSearch(data.withUpdatedResultsState(ChatSearchResultsState(messageIndices: resultsState.messageIndices, currentId: resultsState.messageIndices[updatedIndex].id, state: resultsState.state, totalCount: resultsState.totalCount, completed: resultsState.completed)))
-                            }
+                        let currentIndex = resultsState.messageIndices.firstIndex { $0.id == resultsState.currentId }
+                        let targetIndex: Int?
+                        switch action {
+                        case .earlier:
+                            targetIndex = currentIndex.map { $0 - 1 }
+                        case .later:
+                            targetIndex = currentIndex.map { $0 + 1 }
+                        case let .messageId(messageId):
+                            targetIndex = resultsState.messageIndices.firstIndex { $0.id == messageId }
+                        }
+                        if let targetIndex, resultsState.messageIndices.indices.contains(targetIndex) {
+                            let target = resultsState.messageIndices[targetIndex]
+                            navigateIndex = target
+                            return current.updatedSearch(data.withUpdatedResultsState(ChatSearchResultsState(messageIndices: resultsState.messageIndices, currentId: target.id, state: resultsState.state, totalCount: resultsState.totalCount, completed: resultsState.completed)))
                         }
                     }
                     return current
@@ -2430,7 +2424,7 @@ extension ChatControllerImpl {
                 if let navigateIndex = navigateIndex {
                     switch strongSelf.chatLocation {
                     case .peer, .replyThread, .customChatContents:
-                        strongSelf.navigateToMessage(from: nil, to: .index(navigateIndex), forceInCurrentChat: true)
+                        strongSelf.navigateToMessage(from: nil, to: .id(navigateIndex.id, NavigateToMessageParams(timestamp: nil, quote: nil)), forceInCurrentChat: true)
                     }
                 }
             }
