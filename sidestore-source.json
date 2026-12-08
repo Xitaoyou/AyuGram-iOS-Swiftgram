@@ -12,12 +12,12 @@
       "versions": [
         {
           "version": "13.2",
-          "buildVersion": "214002",
-          "date": "2026-11-25",
-          "localizedDescription": "AyugramXi build 214002",
-          "downloadURL": "https://github.com/Xitaoyou/AyuGram-iOS-Swiftgram/releases/download/build-214002/AyuGram-standard-214002.ipa",
-          "size": 87032940,
-          "sha256": "84b2c93713a80e13a93bfe9d6c34467e989c22f4270947ca1ba986fbeebec5cc",
+          "buildVersion": "214202",
+          "date": "2026-12-08",
+          "localizedDescription": "AyugramXi build 214202",
+          "downloadURL": "https://github.com/Xitaoyou/AyuGram-iOS-Swiftgram/releases/download/build-214202/AyuGram-standard-214202.ipa",
+          "size": 87036903,
+          "sha256": "249a019a837362ed81c6198e672367542854dbf440bfee0fa98de21b8f6ba1b7",
           "minOSVersion": "15.0"
         }
       ]
