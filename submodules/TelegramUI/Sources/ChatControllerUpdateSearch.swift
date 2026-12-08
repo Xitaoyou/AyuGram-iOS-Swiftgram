@@ -4,6 +4,7 @@ import AccountContext
 import ChatPresentationInterfaceState
 import SwiftSignalKit
 import TelegramCore
+import ChatControllerInteraction
 
 extension ChatControllerImpl {    
     func updateSearch(_ interfaceState: ChatPresentationInterfaceState) -> ChatPresentationInterfaceState? {
